@@ -2,7 +2,7 @@
   "name": "spam-classifier-app",
   "version": "0.1.0",
   "private": true,
-  "homepage": "https://raedbelkacem.github.io/Spam-Email-Detection-Web-Application/",
+  "homepage": ".",
   "dependencies": {
     "@testing-library/jest-dom": "^5.17.0",
     "@testing-library/react": "^13.4.0",

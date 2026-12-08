@@ -22,11 +22,11 @@ cp .env.example .env    # then set REACT_APP_API_URL, e.g. http://127.0.0.1:5000
 npm start
 ```
 
-The app opens at <http://localhost:3000/Spam-Email-Detection-Web-Application/>.
+The app opens at <http://localhost:3000/>.
 
 ## Deployment
 
-The workflow in `.github/workflows/deploy-frontend.yml` builds the app and publishes it to GitHub Pages. See the [main README](../README.md#deploying-the-frontend) for the one-time setup.
+Deployed as a static site on Render together with the API. See [Deploying to Render](../README.md#deploying-to-render) in the main README.
 
 ## Credits
 

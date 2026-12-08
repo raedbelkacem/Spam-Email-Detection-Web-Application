@@ -1,0 +1,27 @@
+# Render Blueprint: https://render.com/docs/blueprint-spec
+services:
+  # Flask API serving the spam classifier model
+  - type: web
+    name: spam-classifier-api
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements-api.txt
+    startCommand: gunicorn app:app --bind 0.0.0.0:$PORT --workers 2 --timeout 60
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.11
+
+  # MailGuard React frontend (static site)
+  - type: web
+    name: mailguard
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: ./build
+    autoDeploy: true
+    envVars:
+      # Public URL of the API service above, e.g. https://spam-classifier-api.onrender.com
+      - key: REACT_APP_API_URL
+        sync: false

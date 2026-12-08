@@ -33,11 +33,12 @@ Overall test accuracy is **98.9%** (5-fold cross-validation: 97.8% ± 0.4%).
 ```
 ├── EmailSpamClassifier.ipynb   # Training and evaluation notebook
 ├── app.py                      # Flask API
-├── requirements.txt            # Python dependencies (pinned)
+├── requirements.txt            # Python dependencies for notebook + local dev (pinned)
+├── requirements-api.txt        # Minimal dependencies for running the API in production
+├── render.yaml                 # Render deployment (API + frontend)
 ├── models/                     # Trained model and TF-IDF vectorizer (.pkl)
 ├── datasets/                   # Training data (emails.csv) and SMS test set (mail_data.csv)
-├── frontend/                   # MailGuard React app
-└── .github/workflows/          # GitHub Pages deployment for the frontend
+└── frontend/                   # MailGuard React app
 ```
 
 ## Running Locally
@@ -69,7 +70,7 @@ cp .env.example .env    # set REACT_APP_API_URL=http://127.0.0.1:5000
 npm start
 ```
 
-Open <http://localhost:3000/Spam-Email-Detection-Web-Application/>.
+Open <http://localhost:3000/>.
 
 ### Retraining the model (optional)
 
@@ -118,16 +119,24 @@ curl -X POST http://127.0.0.1:5000/predict \
   -d '{"message": "click here to win free prize"}'
 ```
 
-## Deploying the Frontend
+## Deploying to Render
 
-The workflow `.github/workflows/deploy-frontend.yml` builds the frontend and publishes it to GitHub Pages on every push that changes `frontend/`. One-time setup:
+`render.yaml` is a [Render Blueprint](https://render.com/docs/blueprint-spec) that creates two services on the free plan:
 
-1. Host the Flask API somewhere public (for example [PythonAnywhere](https://www.pythonanywhere.com/) or [Render](https://render.com/)).
-2. In the repository, go to **Settings → Secrets and variables → Actions → Variables** and add `REACT_APP_API_URL` with your API's URL.
-3. Go to **Settings → Pages** and set **Source** to **GitHub Actions**.
-4. Run the workflow from the **Actions** tab, or push a change to `frontend/`.
+| Service | Type | What it runs |
+|---|---|---|
+| `spam-classifier-api` | Web service (Python) | `app.py` with gunicorn, using `requirements-api.txt` |
+| `mailguard` | Static site | The React app in `frontend/` |
 
-The site will be at <https://raedbelkacem.github.io/Spam-Email-Detection-Web-Application/>.
+1. Sign in at [render.com](https://render.com/) with GitHub.
+2. Click **New → Blueprint** and select this repository.
+3. When asked for `REACT_APP_API_URL`, enter the API's URL: `https://spam-classifier-api.onrender.com`.
+4. Click **Apply**. Render builds and deploys both services.
+5. Open the API service and check its URL. If it differs from the one you entered (Render adds a suffix when the name is taken), update `REACT_APP_API_URL` in the **mailguard** service's **Environment** settings, then redeploy it.
+
+Every push to `main` redeploys both services. The API health check is at `/health`.
+
+**Note:** on the free plan the API sleeps after 15 minutes without traffic. The first request after that takes up to about a minute while it wakes up.
 
 ## Credits
 

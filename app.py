@@ -36,6 +36,11 @@ def get_message():
     return message.strip()
 
 
+@app.route('/health')
+def health():
+    return jsonify({'status': 'ok'})
+
+
 @app.route('/predict', methods=['GET', 'POST'])
 def predict():
     message = get_message()
