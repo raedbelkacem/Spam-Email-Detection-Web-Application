@@ -1,59 +1,33 @@
-# MailGuard
+# MailGuard (frontend)
 
-This repository contains the front-end application for classifying emails as spam or not using a machine learning model. The application is built using Node.js, React.js, and CSS, providing a user-friendly interface to interact with the email classification API. You can explore the website yourself [here](https://bilalm04.github.io/mail-guard/).
-
-<div align="center">
-
-![](https://github.com/user-attachments/assets/53783afc-4171-49d5-9997-0273e360ac71)
-![](https://github.com/user-attachments/assets/1cd50490-0447-423f-bd7e-b6fd8ec986ea)
-  
-</div>
+React app for the spam classifier: paste an email and see whether it is spam, together with the model's spam probability. It talks to the Flask API in the root of this repository.
 
 ## Features
 
-- **Email Classification**: Users can input an email message and determine whether it is classified as spam or not.
-- **Simple UI**: Clean and responsive user interface designed with React.js and CSS.
-- **API Integration**: Connects to a Flask-based backend API that hosts the machine learning model. 
+- **Email classification** with a colored verdict and a spam-probability bar
+- **One-click examples** to try the classifier quickly
+- **Keyboard shortcut**: <kbd>Ctrl</kbd> + <kbd>Enter</kbd> to analyze
+- **Clear error messages** for invalid input or an unreachable server
+- **Dark mode** (follows the system setting), responsive layout, screen-reader friendly
+- **Backward compatible**: uses `POST /predict` and falls back to `GET` for older API versions
 
-## Technologies Used
+## Running locally
 
-- **React.js**: For building the user interface.
-- **Node.js**: For managing the development environment.
-- **CSS**: For styling the application.
+Requires [Node.js](https://nodejs.org/) 18 or newer, and the Flask API running (see the [main README](../README.md)).
 
-## Getting Started
+```bash
+cd frontend
+npm install
+cp .env.example .env    # then set REACT_APP_API_URL, e.g. http://127.0.0.1:5000
+npm start
+```
 
-### Prerequisites
+The app opens at <http://localhost:3000/Spam-Email-Detection-Web-Application/>.
 
-- **Node.js**: Ensure you have Node.js installed on your machine. You can download it from [Node.js official website](https://nodejs.org/).
+## Deployment
 
-### Installation
+The workflow in `.github/workflows/deploy-frontend.yml` builds the app and publishes it to GitHub Pages. See the [main README](../README.md#deploying-the-frontend) for the one-time setup.
 
-1. **Clone the repository**:
-   ```bash
-   git clone https://github.com/BilalM04/mail-guard.git
-   cd mail-guard
-   ```
-2. **Install dependencies:**
-   ```bash
-   npm install
-   ```
-3. **Configure environment variables:**
-   - Create a `.env` file by copying the example:
-      ```bash
-      cp .env.example .env
-      ```
-   - Update the values in `.env` as needed.
-4. **Run the application:**
-   ```bash
-   npm start
-   ```
-5. The application will be accessible at <http://localhost:3000>.
+## Credits
 
-## Backend
-
-This project relies on a separate backend repository that contains the Flask API and the machine learning model for email classification. You can find the backend repository here: [Email Spam Classifier](https://github.com/BilalM04/email-spam-classifier).
-
-## Demo
-
-Explore the live demo: [MailGuard](https://bilalm04.github.io/mail-guard/)
+Based on [MailGuard](https://github.com/BilalM04/mail-guard) by BilalM04.
