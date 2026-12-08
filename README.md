@@ -1,12 +1,14 @@
 # Email Spam Classifier
 
-This project involves building a machine learning model to classify emails as spam or not spam. The model is trained using a dataset from Kaggle and is implemented in a Jupyter Notebook using Logistic Regression. Additionally, a Flask API is provided for interfacing with the trained model to classify emails. The API can be accessed locally by running the Flask server or through the hosted version [here](https://bilalm14.pythonanywhere.com/predict?message=). 
+A machine learning project that classifies emails as **spam** or **not spam**. It has three parts:
 
-You can explore the frontend application and test its functionality by visiting the hosted site [here](https://bilalm04.github.io/mail-guard/). The source code for the frontend is available in a separate repository, which can be found [here](https://github.com/BilalM04/mail-guard).
+- **Model:** TF-IDF features with Logistic Regression, trained in a Jupyter Notebook
+- **API:** a Flask server that loads the trained model and answers `/predict` requests
+- **Frontend:** **MailGuard**, a React web app (in [`frontend/`](frontend/)) where you paste an email and get the verdict with a spam probability
 
-## Dataset 
+## Results
 
-The dataset used for training the model is sourced from [Kaggle](https://www.kaggle.com/datasets/jackksoncsie/spam-email-dataset?resource=download) and can be found in `datasets/emails.csv`. After removing duplicate emails, the model achieves the following on a stratified 20% test split:
+The model is trained on a [Kaggle spam email dataset](https://www.kaggle.com/datasets/jackksoncsie/spam-email-dataset?resource=download) (`datasets/emails.csv`). After removing duplicate emails, it scores the following on a stratified 20% test split:
 
 | Metric | Not Spam | Spam |
 |---|---|---|
@@ -16,119 +18,117 @@ The dataset used for training the model is sourced from [Kaggle](https://www.kag
 
 Overall test accuracy is **98.9%** (5-fold cross-validation: 97.8% ± 0.4%).
 
-**Limitation:** the training data is mostly Enron-era email. On `datasets/mail_data.csv` (SMS messages, not used for training) spam F1 drops to ~39%, so expect weaker results on text that looks very different from the training emails.
-
-<div align="center">
-
-![image](https://github.com/user-attachments/assets/1351fe99-8061-42b8-8ee8-87d4cc907ae5)
-
-</div>
+**Limitation:** the training data is mostly Enron-era email. On `datasets/mail_data.csv` (SMS messages, not used for training) spam F1 drops to about 39%, so expect weaker results on text that looks very different from the training emails.
 
 ## Technologies Used
 
-- **Python:** The core programming language used to develop the machine learning model and the Flask API.
-- **Jupyter Notebook:** Used for implementing and testing the machine learning model.
-- **Flask:** A lightweight WSGI web application framework used to create the API.
-- **scikit-learn:** The machine learning library used to build and train the logistic regression model.
-- **seaborn**: A plotting library built on matplotlib, used for the label-distribution charts.
-- **matplotlib**: A plotting library used for visualizing data and model performance.
-- **pandas**: A data manipulation and analysis library used for handling datasets, including loading, cleaning, and preprocessing data.
-- **numpy**: A library for numerical computations, used for handling arrays and performing mathematical operations.
+- **Python, scikit-learn, pandas, numpy:** data processing and the Logistic Regression model
+- **matplotlib, seaborn:** charts for data and model performance
+- **Jupyter Notebook:** training and evaluation
+- **Flask, flask-cors:** the prediction API
+- **React, CSS:** the MailGuard frontend
 
 ## Project Structure
 
-- `EmailSpamClassifier.ipynb`: Jupyter Notebook containing the implementation of the spam classifier model.
-- `models/`: Directory where the trained model and feature extractor are saved.
-- `datasets/`: Directory where the datasets are stored.
-- `app.py`: Flask API for interfacing with the trained model.
-- `requirements.txt`: Python package dependencies.
-
-## API Interface
-
-1. Access the API at [https://bilalm14.pythonanywhere.com/](https://bilalm14.pythonanywhere.com/).
-2. **API Endpoints:**
-   - **POST /predict** (recommended): Classify an email as spam or not spam.
-     - **Request Body** (`Content-Type: application/json`):
-       ```json
-       {
-         "message": "Your email content here."
-       }
-       ```
-   - **GET /predict?message=...**: Same, with the message in the query string. Kept for backward compatibility; prefer POST for long emails.
-     - **Response** (both methods):
-       ```json
-       {
-         "message": "Your email content here.",
-         "prediction": "spam or not spam",
-         "spam_probability": 0.1234
-       }
-       ```
-     - **Errors:** `400` if `message` is missing, empty or not a string; `413` if it is longer than 100,000 characters.
-3. Example Request:
-   - **Request:** [https://bilalm14.pythonanywhere.com/predict?message=click%20here%20to%20win%20free%20prize](https://bilalm14.pythonanywhere.com/predict?message=click%20here%20to%20win%20free%20prize)
-      ```json
-      {
-        "message": "click here to win free prize"
-      }
-      ```
-   - **Response:**
-     ```json
-     {
-       "message": "click here to win free prize",
-       "prediction": "spam",
-       "spam_probability": 0.8372
-     }
-     ```
-   - **POST example:**
-     ```
-     curl -X POST http://127.0.0.1:5000/predict -H "Content-Type: application/json" -d "{\"message\": \"click here to win free prize\"}"
-     ```
+```
+├── EmailSpamClassifier.ipynb   # Training and evaluation notebook
+├── app.py                      # Flask API
+├── requirements.txt            # Python dependencies (pinned)
+├── models/                     # Trained model and TF-IDF vectorizer (.pkl)
+├── datasets/                   # Training data (emails.csv) and SMS test set (mail_data.csv)
+├── frontend/                   # MailGuard React app
+└── .github/workflows/          # GitHub Pages deployment for the frontend
+```
 
 ## Running Locally
 
-### Dependencies
+### 1. Install
 
-1. Clone the repository.
-   ```
-   git clone https://github.com/BilalM04/email-spam-classifier.git
-   ```
-2. Naviagte to the project directory.
-   ```
-   cd email-spam-classifier
-   ```
-3. Ensure you have Python and Jupyter Notebook installed.
-4. Install project dependencies.
-   ```
-   pip install -r requirements.txt
-   ```
+```bash
+git clone https://github.com/raedbelkacem/Spam-Email-Detection-Web-Application.git
+cd Spam-Email-Detection-Web-Application
+pip install -r requirements.txt
+```
 
-### Jupyter Notebook
+### 2. Start the API
 
-1. Launch the Jupyter Notebook server by running the following command.
-   ```
-   jupyter notebook
-   ```
-2. Open `EmailSpamClassifier.ipynb` in the Jupyter Notebook server.
-3. Edit `input_mail` to test your own input.
-   ```python
-   input_mail = [""]
-   ```
-4. Execute the code to see the result.
+```bash
+python app.py
+```
 
-### Flask API
+The API runs at `http://127.0.0.1:5000`. Debug mode is off by default. For local development only, you can enable it with the `FLASK_DEBUG=1` environment variable. Never enable it in production.
 
-1. Start the Flask server.
-   ```
-   python app.py
-   ```
-   Debug mode is off by default. For local development only, enable it with the `FLASK_DEBUG=1` environment variable; never enable it in production.
-2. Use the same endpoints as described in the API Interface section, but for local use, the URL root will be `http://127.0.0.1:####/`, where `####` is the port number.
+### 3. Start the frontend
 
-## Frontend
+In a second terminal (requires [Node.js](https://nodejs.org/) 18 or newer):
 
-The frontend for this project is a web application built using React.js and styled with CSS. It allows users to input email messages and receive a classification of whether the email is spam or not. The frontend communicates with this backend API to utilize the machine learning model for classification. You can explore the frontend application and test its functionality by visiting the hosted site [here](https://bilalm04.github.io/mail-guard/). The source code for the frontend is available in a separate repository, which can be found [here](https://github.com/BilalM04/mail-guard).
+```bash
+cd frontend
+npm install
+cp .env.example .env    # set REACT_APP_API_URL=http://127.0.0.1:5000
+npm start
+```
 
+Open <http://localhost:3000/Spam-Email-Detection-Web-Application/>.
 
+### Retraining the model (optional)
 
+```bash
+jupyter notebook
+```
 
+Open `EmailSpamClassifier.ipynb` and run all cells. This retrains the model and overwrites the files in `models/`. To test your own text, edit `input_mail` in the last cell.
 
+## API
+
+### `POST /predict` (recommended)
+
+Request body (`Content-Type: application/json`):
+
+```json
+{ "message": "Your email content here." }
+```
+
+### `GET /predict?message=...`
+
+Same as POST, with the message in the query string. Kept for backward compatibility; prefer POST for long emails.
+
+### Response (both methods)
+
+```json
+{
+  "message": "click here to win free prize",
+  "prediction": "spam",
+  "spam_probability": 0.8372
+}
+```
+
+`prediction` is either `"spam"` or `"not spam"`.
+
+### Errors
+
+- `400` if `message` is missing, empty or not a string
+- `413` if `message` is longer than 100,000 characters
+
+### Example
+
+```bash
+curl -X POST http://127.0.0.1:5000/predict \
+  -H "Content-Type: application/json" \
+  -d '{"message": "click here to win free prize"}'
+```
+
+## Deploying the Frontend
+
+The workflow `.github/workflows/deploy-frontend.yml` builds the frontend and publishes it to GitHub Pages on every push that changes `frontend/`. One-time setup:
+
+1. Host the Flask API somewhere public (for example [PythonAnywhere](https://www.pythonanywhere.com/) or [Render](https://render.com/)).
+2. In the repository, go to **Settings → Secrets and variables → Actions → Variables** and add `REACT_APP_API_URL` with your API's URL.
+3. Go to **Settings → Pages** and set **Source** to **GitHub Actions**.
+4. Run the workflow from the **Actions** tab, or push a change to `frontend/`.
+
+The site will be at <https://raedbelkacem.github.io/Spam-Email-Detection-Web-Application/>.
+
+## Credits
+
+Based on [email-spam-classifier](https://github.com/BilalM04/email-spam-classifier) and [mail-guard](https://github.com/BilalM04/mail-guard) by BilalM04.
