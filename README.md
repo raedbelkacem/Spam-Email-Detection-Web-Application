@@ -6,7 +6,17 @@ You can explore the frontend application and test its functionality by visiting 
 
 ## Dataset 
 
-The dataset used for training the model is sourced from [Kaggle](https://www.kaggle.com/datasets/jackksoncsie/spam-email-dataset?resource=download) and can be found in `datasets/emails.csv`. The model, trained on this dataset, achieves an accuracy of 98.34% on the test data.
+The dataset used for training the model is sourced from [Kaggle](https://www.kaggle.com/datasets/jackksoncsie/spam-email-dataset?resource=download) and can be found in `datasets/emails.csv`. After removing duplicate emails, the model achieves the following on a stratified 20% test split:
+
+| Metric | Not Spam | Spam |
+|---|---|---|
+| Precision | 98.7% | 99.6% |
+| Recall | 99.9% | 96.0% |
+| F1 | 99.3% | 97.8% |
+
+Overall test accuracy is **98.9%** (5-fold cross-validation: 97.8% ± 0.4%).
+
+**Limitation:** the training data is mostly Enron-era email. On `datasets/mail_data.csv` (SMS messages, not used for training) spam F1 drops to ~39%, so expect weaker results on text that looks very different from the training emails.
 
 <div align="center">
 
@@ -20,6 +30,7 @@ The dataset used for training the model is sourced from [Kaggle](https://www.kag
 - **Jupyter Notebook:** Used for implementing and testing the machine learning model.
 - **Flask:** A lightweight WSGI web application framework used to create the API.
 - **scikit-learn:** The machine learning library used to build and train the logistic regression model.
+- **seaborn**: A plotting library built on matplotlib, used for the label-distribution charts.
 - **matplotlib**: A plotting library used for visualizing data and model performance.
 - **pandas**: A data manipulation and analysis library used for handling datasets, including loading, cleaning, and preprocessing data.
 - **numpy**: A library for numerical computations, used for handling arrays and performing mathematical operations.
@@ -36,20 +47,23 @@ The dataset used for training the model is sourced from [Kaggle](https://www.kag
 
 1. Access the API at [https://bilalm14.pythonanywhere.com/](https://bilalm14.pythonanywhere.com/).
 2. **API Endpoints:**
-   - **GET / predict:** Classify an email as spam or not spam.
-     - **Request Body:**
+   - **POST /predict** (recommended): Classify an email as spam or not spam.
+     - **Request Body** (`Content-Type: application/json`):
        ```json
        {
          "message": "Your email content here."
        }
        ```
-     - Response:
+   - **GET /predict?message=...**: Same, with the message in the query string. Kept for backward compatibility; prefer POST for long emails.
+     - **Response** (both methods):
        ```json
        {
          "message": "Your email content here.",
-         "prediction": "spam or not spam"
+         "prediction": "spam or not spam",
+         "spam_probability": 0.1234
        }
        ```
+     - **Errors:** `400` if `message` is missing, empty or not a string; `413` if it is longer than 100,000 characters.
 3. Example Request:
    - **Request:** [https://bilalm14.pythonanywhere.com/predict?message=click%20here%20to%20win%20free%20prize](https://bilalm14.pythonanywhere.com/predict?message=click%20here%20to%20win%20free%20prize)
       ```json
@@ -61,8 +75,13 @@ The dataset used for training the model is sourced from [Kaggle](https://www.kag
      ```json
      {
        "message": "click here to win free prize",
-       "prediction": "spam"
+       "prediction": "spam",
+       "spam_probability": 0.8372
      }
+     ```
+   - **POST example:**
+     ```
+     curl -X POST http://127.0.0.1:5000/predict -H "Content-Type: application/json" -d "{\"message\": \"click here to win free prize\"}"
      ```
 
 ## Running Locally
@@ -102,6 +121,7 @@ The dataset used for training the model is sourced from [Kaggle](https://www.kag
    ```
    python app.py
    ```
+   Debug mode is off by default. For local development only, enable it with the `FLASK_DEBUG=1` environment variable; never enable it in production.
 2. Use the same endpoints as described in the API Interface section, but for local use, the URL root will be `http://127.0.0.1:####/`, where `####` is the port number.
 
 ## Frontend

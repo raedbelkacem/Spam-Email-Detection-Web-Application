@@ -1,7 +1,10 @@
-flask
-numpy
-pandas
-scikit-learn
-matplotlib
-seaborn
-flask_cors
+flask==3.0.0
+flask-cors==4.0.0
+numpy==2.4.0
+pandas==2.3.3
+scikit-learn==1.8.0
+matplotlib==3.10.8
+seaborn==0.13.2
+ipykernel==7.3.0
+nbconvert==7.17.2
+notebook
